@@ -426,10 +426,10 @@ app.post('/api/local/generate', express.json({ limit: '64kb' }), csrf, limit('lo
   const kind = req.body?.kind === 'translation' ? 'translation' : 'prompts';
   const count = Math.floor(Number(req.body?.count) || 0);
   if (!prompt || prompt.length > 14000 || count < 1 || count > 100) return res.status(400).json({ error: 'Neplatný požadavek na lokální model.' });
-  const model = String(env.PROMPT_MODEL || env.OLLAMA_MODEL || 'prelude').trim();
+  const model = String(env.PROMPT_MODEL || 'prelude').trim();
   let endpoint;
   try {
-    const base = new URL(String(env.PROMPT_API_BASE_URL || env.OLLAMA_BASE_URL || ''));
+    const base = new URL(String(env.PROMPT_API_BASE_URL || ''));
     if (!['http:', 'https:'].includes(base.protocol) || base.username || base.password || base.search || base.hash) throw new Error('invalid URL');
     base.pathname = base.pathname.replace(/\/+$/, '') + '/chat/completions'; base.search = ''; endpoint = base.toString();
   } catch { return res.status(503).json({ error: 'Lokální OpenAI kompatibilní model není nakonfigurovaný.' }); }
@@ -447,12 +447,21 @@ app.post('/api/local/generate', express.json({ limit: '64kb' }), csrf, limit('lo
     }), signal: controller.signal });
     const raw = await upstream.text(); let data = null;
     try { data = JSON.parse(raw); } catch { /* do not echo raw upstream contents */ }
-    if (!upstream.ok) return res.status(502).json({ error: `Local model API returned HTTP ${upstream.status}.` });
+    if (!upstream.ok) {
+      console.warn(`[prompt-inference] requested=${model} http=${upstream.status}`);
+      return res.status(502).json({ error: `Local model API returned HTTP ${upstream.status}.` });
+    }
     let response = data?.choices?.[0]?.message?.content;
-    if (typeof response !== 'string' || response.length > 50000) return res.status(502).json({ error: 'Local model returned an unreadable response.' });
+    if (typeof response !== 'string' || response.length > 50000) {
+      console.warn(`[prompt-inference] requested=${model} reported=${String(data?.model || 'unknown')} invalid_response=1`);
+      return res.status(502).json({ error: 'Local model returned an unreadable response.' });
+    }
+    const actualModel = typeof data?.model === 'string' && data.model.trim() ? data.model.trim() : 'unknown';
+    console.info(`[prompt-inference] requested=${model} reported=${actualModel} status=ok`);
     response = response.replace(/<think>[\s\S]*?<\/think>/gi, '').replace(/<\|(?:im_start|im_end|think)\|>/gi, '').trim();
-    res.json({ response, model });
+    res.json({ response, model: actualModel, requestedModel: model, backend: 'local-openai-compatible' });
   } catch (e) {
+    console.error(`[prompt-inference] requested=${model} error=${e.name === 'AbortError' ? 'timeout' : 'unreachable'}`);
     res.status(e.name === 'AbortError' ? 504 : 502).json({ error: e.name === 'AbortError' ? 'Lokální model překročil časový limit.' : 'Lokální model API není ze serveru dostupné.' });
   } finally { clearTimeout(timer); }
 });
