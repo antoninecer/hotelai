@@ -196,7 +196,7 @@ Logo hotelAI.cz (znak „H“ z dvou věží hotelu s jiskrou AI + nápis) je v 
 
 ## Nasazení na server a perzistence dat (nové)
 
-**Data v databázi.** Hotely, skeny, historie a vlastní prompty se po přihlášení synchronizují do tabulky `app_state` (SQLite, jedna řádka na účet, `GET/PUT /api/state`). API klíče poskytovatelů a MCP tokeny se **nikdy** neposílají na server – zůstávají jen v prohlížeči. Při přepnutí na jiný účet v témže prohlížeči se místní klíče smažou.
+**Data v databázi.** Hotely, skeny, historie a vlastní prompty se po přihlášení synchronizují do tabulky `app_state` (SQLite, jedna řádka na účet, `GET/PUT /api/state`). API klíče poskytovatelů a MCP tokeny se **nikdy** neposílají na server – zůstávají jen v prohlížeči. Při přepnutí na jiný účet v témže prohlížeči se místní klíče smažou. Volba služby pro generování promptů se ukládá ve stavu účtu. Výchozí režim je lokální Ollama; její adresa a název modelu jsou pouze v serverovém `.env` (`OLLAMA_BASE_URL`, `OLLAMA_MODEL`). Prohlížeč volá přihlášené API HotelAI a nikdy se nepřipojuje přímo k Ollamě. V režimu „veřejný AI provider“ se generovací požadavek odešle do vybraného poskytovatele pomocí jeho API klíče uloženého pouze v prohlížeči. Volba generátoru nemění měření: hotové prompty se stále posílají do zapnutých externích modelů. Souhrn Quinta poptávky a volitelné příklady zpráv hostů jsou součástí synchronizovaného stavu účtu; před vložením příkladů odstraňte osobní údaje. Stav účtu je na serveru šifrovaný.
 
 **Instalace na Ubuntu/Debian jedním příkazem** (Node 22, Nginx, systemd, Let's Encrypt, firewall, denní záloha DB):
 
@@ -243,7 +243,7 @@ Přihlášení e-mailem a heslem (viz výše). Záložky: Přehled (stav napojen
 - Volají se pouze nástroje MCP určené ke čtení (`readOnlyHint`, jinak jen jména typu get/list/search…). Zápisové nástroje, nepovolené metody protokolu i `delete/update/book…` jsou blokovány přímo v kódu; každý přístup se zapíše do místního logu.
 - Token k MCP se ukládá šifrovaně (AES-GCM, neexportovatelný klíč v prohlížeči) a posílá se jen na váš MCP server. Poskytovatelům AI ani na tento server se nikdy neposílá (přímé připojení MCP u poskytovatelů je odstraněno).
 - Vzdálený MCP vyžaduje HTTPS, prosté HTTP jen pro localhost, URL s heslem se odmítne.
-- Data z MCP jsou jen v paměti během skenu. Webové vyhledávání je u požadavků s daty z MCP vypnuté, OpenAI požadavky mají `store:false`.
+- Data načtená z MCP jsou jen v paměti během skenu; jejich obsah se neukládá na server. Webové vyhledávání je u požadavků s daty z MCP vypnuté, OpenAI požadavky mají `store:false`. To se liší od ručně vloženého souhrnu Quinta a ukázek zpráv hostů: ty jsou uložené v zašifrovaném stavu účtu, aby nastavení a analýza zůstaly synchronizované.
 - Skenování s daty z MCP je zablokované, dokud uživatel nepotvrdí, že jeho AI účty jsou placené API s vypnutým trénováním (nelze to z aplikace ověřit).
 
 **Na serveru:**
