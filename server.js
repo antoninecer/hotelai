@@ -420,35 +420,40 @@ app.get('/api/schema', limit('schema', 30, 3600e3), async (req, res) => {
   catch (e) { res.status(422).json({ error: String(e.message || e).slice(0, 160) }); }
 });
 // Prompt writing can use the private, server-reachable Ollama. Measurement calls still go to the selected public models.
-app.post('/api/ollama/generate', express.json({ limit: '64kb' }), csrf, limit('ollama_prompt', 240, 3600e3), async (req, res) => {
+app.post('/api/local/generate', express.json({ limit: '64kb' }), csrf, limit('local_prompt', 240, 3600e3), async (req, res) => {
   if (!auth(req)) return res.status(401).json({ error: 'Nepřihlášen.' });
   const prompt = String(req.body?.prompt || '').trim();
   const kind = req.body?.kind === 'translation' ? 'translation' : 'prompts';
   const count = Math.floor(Number(req.body?.count) || 0);
-  if (!prompt || prompt.length > 20000 || count < 1 || count > 100) return res.status(400).json({ error: 'Neplatný požadavek na lokální model.' });
-  const model = String(env.OLLAMA_MODEL || 'qwen3:4b-instruct').trim();
+  if (!prompt || prompt.length > 14000 || count < 1 || count > 100) return res.status(400).json({ error: 'Neplatný požadavek na lokální model.' });
+  const model = String(env.PROMPT_MODEL || env.OLLAMA_MODEL || 'prelude').trim();
   let endpoint;
   try {
-    const base = new URL(String(env.OLLAMA_BASE_URL || ''));
+    const base = new URL(String(env.PROMPT_API_BASE_URL || env.OLLAMA_BASE_URL || ''));
     if (!['http:', 'https:'].includes(base.protocol) || base.username || base.password || base.search || base.hash) throw new Error('invalid URL');
-    base.pathname = '/api/generate'; base.search = ''; endpoint = base.toString();
-  } catch { return res.status(503).json({ error: 'Lokální Ollama není nakonfigurovaná.' }); }
-  const format = kind === 'translation'
-    ? { type: 'object', properties: { items: { type: 'array', minItems: count, maxItems: count, items: { type: 'string' } } }, required: ['items'], additionalProperties: false }
-    : { type: 'object', properties: { items: { type: 'array', minItems: count, maxItems: count, items: { type: 'object', properties: { q: { type: 'string' }, t: { type: 'integer' } }, required: ['q', 't'], additionalProperties: false } } }, required: ['items'], additionalProperties: false };
+    base.pathname = base.pathname.replace(/\/+$/, '') + '/chat/completions'; base.search = ''; endpoint = base.toString();
+  } catch { return res.status(503).json({ error: 'Lokální OpenAI kompatibilní model není nakonfigurovaný.' }); }
   const controller = new AbortController(), timer = setTimeout(() => controller.abort(), 120000);
   try {
     const upstream = await fetch(endpoint, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({
-      model, prompt, stream: false, format, think: false, keep_alive: '10m',
-      options: { temperature: 0.2, top_p: 0.85, num_predict: Math.min(4096, Math.max(512, count * 120)) }
+      model,
+      messages: [
+        { role: 'system', content: 'You are a careful multilingual assistant. Reply only to the current user request. If asked for JSON, return only valid JSON. Do not continue the conversation with invented messages.' },
+        { role: 'user', content: prompt }
+      ],
+      stream: false, temperature: 0.2, top_p: 0.85,
+      max_tokens: Math.min(1200, Math.max(256, count * 45)),
+      stop: ['<|im_start|>', '<|im_end|>']
     }), signal: controller.signal });
     const raw = await upstream.text(); let data = null;
     try { data = JSON.parse(raw); } catch { /* do not echo raw upstream contents */ }
-    if (!upstream.ok) return res.status(502).json({ error: `Ollama returned HTTP ${upstream.status}.` });
-    if (!data || typeof data.response !== 'string' || data.response.length > 50000) return res.status(502).json({ error: 'Ollama returned an unreadable response.' });
-    res.json({ response: data.response, model });
+    if (!upstream.ok) return res.status(502).json({ error: `Local model API returned HTTP ${upstream.status}.` });
+    let response = data?.choices?.[0]?.message?.content;
+    if (typeof response !== 'string' || response.length > 50000) return res.status(502).json({ error: 'Local model returned an unreadable response.' });
+    response = response.replace(/<think>[\s\S]*?<\/think>/gi, '').replace(/<\|(?:im_start|im_end|think)\|>/gi, '').trim();
+    res.json({ response, model });
   } catch (e) {
-    res.status(e.name === 'AbortError' ? 504 : 502).json({ error: e.name === 'AbortError' ? 'Lokální model překročil časový limit.' : 'Lokální Ollama není ze serveru dostupná.' });
+    res.status(e.name === 'AbortError' ? 504 : 502).json({ error: e.name === 'AbortError' ? 'Lokální model překročil časový limit.' : 'Lokální model API není ze serveru dostupné.' });
   } finally { clearTimeout(timer); }
 });
 app.post('/api/logout', csrf, (req, res) => {
