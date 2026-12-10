@@ -1,0 +1,16 @@
+# docker compose up -d --build     (needs a .env file, see .env.example; set DOMAIN in it for automatic HTTPS)
+services:
+  app:
+    build: .
+    restart: always
+    env_file: .env
+    environment: { DB_FILE: /data/app.db, PORT: "3000", TRUST_PROXY: "1" }
+    volumes: [ "appdata:/data" ]
+  caddy:
+    image: caddy:2
+    restart: always
+    ports: [ "80:80", "443:443" ]
+    environment: { DOMAIN: "${DOMAIN:-localhost}" }
+    volumes: [ "./deploy/Caddyfile:/etc/caddy/Caddyfile:ro", "caddy:/data" ]
+    depends_on: [ app ]
+volumes: { appdata: {}, caddy: {} }

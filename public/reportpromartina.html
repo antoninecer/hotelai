@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="description" content="Pracovní návrh, jak ověřit dopad hotelových dat Schema.org a MCP na objevitelnost v AI a přímé rezervace.">
+  <title>Jak měřit AI připravenost hotelu · HotelAI</title>
+  <style>
+    :root{color-scheme:light;--ink:#17202e;--muted:#586579;--line:#dce3ed;--paper:#f4f7fb;--card:#fff;--blue:#344de2;--teal:#087f78;--gold:#a7640b;--red:#a33838}
+    *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.62 system-ui,-apple-system,"Segoe UI",sans-serif}main{max-width:1050px;margin:0 auto;padding:36px 22px 72px}a{color:#293fca;text-underline-offset:3px}h1,h2,h3{line-height:1.2;letter-spacing:-.025em}h1{font-size:clamp(2rem,5vw,3.55rem);max-width:850px;margin:.45em 0}h2{font-size:1.55rem;margin:0 0 16px}h3{font-size:1.08rem;margin:0 0 8px}.eyebrow{text-transform:uppercase;letter-spacing:.13em;font-weight:750;color:var(--blue);font-size:.77rem}.lead{font-size:1.17rem;line-height:1.55;color:#344154;max-width:850px}.meta{color:var(--muted);font-size:.9rem}.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;margin:18px 0;box-shadow:0 8px 26px #162c4d0a}.hero{padding:34px;background:linear-gradient(135deg,#fff 55%,#edf1ff)}.callout{border-left:4px solid var(--blue);padding:12px 18px;background:#eef1ff;border-radius:0 12px 12px 0;margin:20px 0;font-size:1.1rem}.callout small{display:block;color:var(--muted);font-size:.86rem;margin-top:5px}.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}.step{border:1px solid var(--line);border-radius:14px;padding:15px;background:#fff;min-height:145px}.step b{display:block;color:var(--blue);margin-bottom:6px}.step span{font-size:.92rem;color:#445066}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.metric{border:1px solid var(--line);border-radius:14px;padding:17px;background:#fff}.metric .tag{font-size:.75rem;text-transform:uppercase;font-weight:750;color:var(--teal);letter-spacing:.08em}.metric p{margin:8px 0 0;color:#465367;font-size:.93rem}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:680px}th,td{text-align:left;vertical-align:top;padding:12px;border-bottom:1px solid var(--line)}th{font-size:.82rem;text-transform:uppercase;letter-spacing:.06em;color:#566278;background:#f7f9fc}td{font-size:.94rem}.badge{display:inline-block;border-radius:999px;background:#eef1ff;color:#293fca;padding:3px 9px;font-size:.78rem;font-weight:700}.caution{color:#6e4a13;background:#fff7e6;border:1px solid #f0dfb8;border-radius:12px;padding:14px 16px}.status{border:1px solid #efdfbb;background:#fff9ed;color:#60420d;border-radius:14px;padding:16px}.checklist{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;padding:0;list-style:none}.checklist li{background:#f7f9fc;border-radius:10px;padding:10px 12px}.checklist li::before{content:"□";color:var(--blue);font-weight:800;margin-right:8px}.small{font-size:.9rem;color:var(--muted)}footer{border-top:1px solid var(--line);padding-top:18px;margin-top:34px;color:var(--muted);font-size:.85rem}
+    @media(max-width:720px){main{padding:18px 13px 48px}.hero,.card{padding:20px}.flow{grid-template-columns:repeat(2,1fr)}.grid,.checklist{grid-template-columns:1fr}.step{min-height:0}}
+    @media print{body{background:#fff;font-size:11pt}main{max-width:none;padding:0}.card{box-shadow:none;break-inside:avoid}.hero{background:#fff}.flow{grid-template-columns:repeat(4,1fr)}a{color:inherit}}
+  </style>
+</head>
+<body>
+<main>
+  <header class="card hero">
+    <div class="eyebrow">HotelAI · pracovní návrh měření</div>
+    <h1>Jak prokázat hodnotu hotelových dat pro AI agenty</h1>
+    <p class="lead">Teze je silná: hotel má mít spolehlivou digitální entitu, kterou najdou vyhledávače i AI agenti. Aby se dala prodávat, musíme ukázat, co se změnilo v odpovědích a zda z toho vznikají obchodní příležitosti.</p>
+    <p class="meta">Připraveno pro Martina Patricného · 9. prosince 2026</p>
+  </header>
+
+  <section class="card">
+    <h2>Východisko</h2>
+    <p>Martinův příspěvek Quinta popisuje posun od webu jako jediného místa, kde host hledá informace, k ověřené hotelové entitě a strukturovaným datům, která mohou využít AI systémy a provozní nástroje. Příspěvek shrnuje myšlenku větou <em>“The website is a channel. The entity is the asset.”</em> <a href="https://www.linkedin.com/feed/update/urn:li:activity:7523021297447079936/" rel="noopener noreferrer" target="_blank">Otevřít příspěvek na LinkedInu ↗</a></p>
+    <div class="callout">HotelAI může tuto tezi ověřovat na konkrétním hotelu: <strong>zdrojová data → Schema.org → MCP → odpověď agenta → návštěva nebo rezervace.</strong><small>Každý přechod musí mít vlastní měřitelný signál.</small></div>
+    <p class="small">Příspěvek Quinta je strategická teze, nikoli výsledek kontrolovaného experimentu. Report proto navrhuje, jak tvrzení ověřit, a nepřisuzuje dosud nezměřené rezervace ani růst tržeb.</p>
+  </section>
+
+  <section class="card">
+    <h2>Proč je to naléhavé — a jak přesně popsat riziko</h2>
+    <div class="callout">„A když to nebudou měřit… můžou ten hotel bez doporučení AI zavřít.“<small>Martin Patricny · osobní formulace obchodního rizika</small></div>
+    <p>Pokud se hosté budou stále častěji rozhodovat podle výběru, který jim nabídne AI agent, hotel vynechaný z doporučení může přijít o příležitost ještě před návštěvou svého webu. Bez průběžného měření hotel nepozná, zda ho AI nachází, jaká fakta o něm uvádí ani koho upřednostňuje.</p>
+    <p><strong>To může být obchodní riziko, ne automatický rozsudek.</strong> Samotná absence měření hotel nezavře. Nezměřený pokles doporučení může ale zůstat bez povšimnutí, zatímco se poptávka přesouvá ke konkurenci; dopad na provoz a případné uzavření musí potvrdit rezervace, tržby a finanční data konkrétního hotelu.</p>
+    <div class="status"><strong>Trh už se hýbe:</strong> Quinta veřejně nabízí hotelovou datovou infrastrukturu se Schema.org a MCP; Better Hotel oznámil ostré propojení MCP pro hotelové AI agenty; Collabim a NEWTON Media nabízejí měření obecné AI viditelnosti značek. Tyto nabídky potvrzují pohyb trhu, samy o sobě však nedokládají přírůstek rezervací konkrétního hotelu ani celý měřicí řetězec.</div>
+    <p class="small">Zdroje: <a href="https://www.quinta.im/cz/" target="_blank" rel="noopener noreferrer">Quinta · hotelová datová platforma</a> · <a href="https://better-hotel.com/cs/blog/novinky-better-hotel-zari/" target="_blank" rel="noopener noreferrer">Better Hotel · MCP pro AI agenty</a> · <a href="https://www.collabim.cz/ai-visibility" target="_blank" rel="noopener noreferrer">Collabim · AI Visibility</a> · <a href="https://www.newtonmedia.cz/blog/newton-media-spousti-novy-modul-monitoringu-ai-visibility-v-realnem-case" target="_blank" rel="noopener noreferrer">NEWTON Media · AI Visibility</a>.</p>
+    <p><strong>Pro HotelAI:</strong> obchodní argument má stát na pilotu, který propojí správnost hotelových dat, veřejné AI doporučení, práci řízeného MCP agenta a doložené rezervace. Tím změříme konkrétní dopad místo tvrzení, že v Česku nikdo jiný AI viditelnost nesleduje.</p>
+  </section>
+
+  <section class="card">
+    <h2>Co přesně měřit</h2>
+    <div class="flow" aria-label="Měřený řetězec">
+      <div class="step"><b>1 · Kvalita dat</b><span>Jsou údaje o hotelu úplné, aktuální a shodné se zdrojem pravdy?</span></div>
+      <div class="step"><b>2 · Objevitelnost</b><span>Najde AI hotel při relevantním dotazu a správně ho popíše?</span></div>
+      <div class="step"><b>3 · Schopnost agenta</b><span>Dokáže agent přes MCP získat dostupné informace a předat hosta dál?</span></div>
+      <div class="step"><b>4 · Obchod</b><span>Přivedlo doporučení návštěvu, poptávku nebo potvrzenou přímou rezervaci?</span></div>
+    </div>
+    <div class="grid">
+      <div class="metric"><div class="tag">Datová přesnost</div><h3>Ověřitelná fakta</h3><p>Podíl správných údajů mezi kontrolovanými tvrzeními: poloha, vybavení, typy pokojů, pravidla a odkazy. Hodnotit jen pole, která hotel skutečně poskytuje.</p></div>
+      <div class="metric"><div class="tag">Viditelnost</div><h3>Zmínka a pozice</h3><p>Podíl platných odpovědí, ve kterých se hotel objeví; jeho pořadí v doporučeních; správnost popisu a použité zdroje.</p></div>
+      <div class="metric"><div class="tag">MCP</div><h3>Dokončení úlohy</h3><p>Podíl úloh, při kterých agent úspěšně zavolal hotelový MCP nástroj a získal požadované aktuální údaje. MCP testovat v agentovi, který k němu má přístup.</p></div>
+      <div class="metric"><div class="tag">Přínos</div><h3>Připsané rezervace</h3><p>Počet a hodnota potvrzených rezervací z označených AI návštěv. Měřit v rezervačním systému, ne odvozovat z pozice v odpovědi.</p></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Návrh pilotu</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Fáze</th><th>Provedení</th><th>Výstup</th></tr></thead>
+      <tbody>
+        <tr><td><span class="badge">A · Výchozí stav</span></td><td>Vybrat jeden pilotní hotel, ověřit zdrojová fakta a spustit pevnou sadu cestovatelských úloh nad veřejným webem. Zaznamenat model, verzi, jazyk, lokalitu a zapnutí webového vyhledávání.</td><td>Výchozí přesnost, četnost zmínek, pořadí, zdroje a odkazy.</td></tr>
+        <tr><td><span class="badge">B · Schema.org</span></td><td>Publikovat a strojově ověřit strukturovaná data. Opakovat stejnou sadu v několika termínech, aby se zachytilo zpoždění při načtení změn systémy.</td><td>Změna v úplnosti dat a odpovědích AI; kontrola, která fakta a zdroje se změnily.</td></tr>
+        <tr><td><span class="badge">C · MCP</span></td><td>Povolit stejnému testovacímu agentovi pouze dohodnuté nástroje hotelového MCP. Spustit stejné úlohy s MCP vypnutým a zapnutým. Začít čtením dat; žádnou rezervaci bez zvláštního souhlasu nevytvářet.</td><td>Úspěšnost volání nástrojů, přesnost a aktuálnost vrácených údajů, případná cesta k přímé rezervaci.</td></tr>
+        <tr><td><span class="badge">D · Obchod</span></td><td>Označit přechody na hotelový web a rezervační systém. Propojit zdroj návštěvy s potvrzením rezervace a hodnotou objednávky.</td><td>AI přivedené návštěvy, poptávky, dokončené rezervace a přímé tržby.</td></tr>
+      </tbody>
+    </table></div>
+    <p class="caution"><strong>Důležité:</strong> běžné spotřebitelské AI aplikace nemusí automaticky používat hotelový MCP server. Veřejné objevování přes vyhledávání a řízený test agenta s MCP jsou dvě různé podmínky a ve výsledcích se mají vykazovat odděleně.</p>
+  </section>
+
+  <section class="card">
+    <h2>Pravidla, aby výsledek šel obhájit</h2>
+    <ul class="checklist">
+      <li>Před pilotem zmrazit otázky, jazyky, lokality a seznam konkurentů.</li>
+      <li>Ukládat přesnou odpověď, čas, model a verzi, zdroje a cenu běhu.</li>
+      <li>Opakovat měření; modelové odpovědi jsou proměnlivé.</li>
+      <li>Oddělit webové vyhledávání, Schema.org a MCP přístup.</li>
+      <li>Zaznamenávat změny modelů, hotelových dat a rezervační cesty.</li>
+      <li>Předem dohodnout cílové hodnoty a rozpočet API volání.</li>
+      <li>Pro obchodní tvrzení vyžadovat potvrzenou rezervaci, ne pouhý klik.</li>
+      <li>Ukazovat i neúspěšné odpovědi a chybějící údaje.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>Co může HotelAI doložit už dnes a co ještě chybí</h2>
+    <p>Současná aplikace umí sbírat výsledky testovacích otázek napříč vybranými modely, sledovat zmínky, pozici, odkazy, vnímání a konkurenci v čase. V tester účtu jsou historické běhy. Nové měření v tomto kroku spuštěno nebylo; v použitém prohlížeči chybí připojený modelový API klíč.</p>
+    <p>Pro prodejní důkaz je potřeba doplnit jeden souvislý případovou studii: vybraný hotel, audit zdrojových dat, Schema.org a MCP výstupy, opakované výsledky AI a návaznost na skutečné rezervace. Do té doby lze prezentovat funkce a metodiku pilotu, nikoli garantovaný nárůst tržeb.</p>
+  </section>
+
+  <section class="card">
+    <h2>Doporučený první výstup pro hotel</h2>
+    <p>Jednostránkový report před/po, který bude obsahovat:</p>
+    <ol>
+      <li>audit 20–30 důležitých hotelových faktů a shodu zdrojových dat, Schema.org a MCP;</li>
+      <li>výsledky stejné sady úloh ve stejných modelech a jazycích, s opakovanými běhy;</li>
+      <li>konkrétní odpovědi a odkazy, které ukazují, co agent věděl a odkud;</li>
+      <li>měření kliknutí, poptávek a potvrzených přímých rezervací přes označenou cestu;</li>
+      <li>jasné rozlišení: ověřený výsledek, pozorovaná souvislost a neověřená hypotéza.</li>
+    </ol>
+    <p><strong>Prodejní slib:</strong> nejdřív audit a měřitelný pilot pro konkrétní hotel. Tvrzení o přímých rezervacích až po jejich doložení v datech hotelu.</p>
+  </section>
+
+  <footer>Pracovní návrh, nikoli výsledek pilotního experimentu. Zdroj teze: <a href="https://www.linkedin.com/feed/update/urn:li:activity:7523021297447079936/" rel="noopener noreferrer" target="_blank">Martin Patricny / Quinta na LinkedInu</a>. Přístup k modelům může vyžadovat placené API klíče; náklady je nutné schválit a zaznamenávat.</footer>
+</main>
+</body>
+</html>

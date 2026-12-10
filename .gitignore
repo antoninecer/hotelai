@@ -1,0 +1,19 @@
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+
+# Runtime state and customer data
+/data/
+/storage/
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+
+# Installed dependencies and local artifacts
+/node_modules/
+*.log
+.DS_Store
+*.pem
+*.key

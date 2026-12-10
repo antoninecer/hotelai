@@ -1,0 +1,33 @@
+<!DOCTYPE html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Registrace – 3 testy zdarma</title><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="stylesheet" href="/style.css">
+<style>.box{border:1px solid var(--acc);border-radius:12px;padding:12px 14px;margin:12px 0;font-size:13px;line-height:1.55;background:rgba(120,140,255,.07)}.box b{display:block;margin-bottom:2px}.two{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}@media(max-width:600px){.two{grid-template-columns:1fr}}.req::after{content:" *";color:var(--bad)}</style></head><body><main><a class="hl" href="/" title="hotelAI.cz"><img src="/favicon.svg" alt=""><b>hotel<i>AI</i><u>.cz</u></b></a>
+<h1>Registrace</h1>
+<p class="sub">Vyzkoušejte Hotel AI Visibility Platform: <b>3 testy (skeny) zdarma</b>, bez platební karty. Potom je pro další používání nutné měsíční předplatné.</p>
+<div id="done" class="card ok" hidden><h2>Registrace přijata</h2>Na kontaktní e-mail jsme poslali přístupový kód a shrnutí podmínek. Pokud zpráva nepřijde do pár minut, zkontrolujte spam.<p><a href="/login">Přejít na přihlášení</a></p></div>
+<form id="f" class="card" autocomplete="on">
+<div class="box"><b>Jak to funguje</b>Máte <span id="n">3</span> testy zdarma (jeden test = jedno spuštění skenu). Poté je nutné měsíční předplatné <b style="display:inline" id="pr">…</b>. Po každé platbě vystavíme <u>fakturu automaticky</u> na fakturační údaje zadané níže a pošleme ji na fakturační e-mail.</div>
+<h2>Hotel</h2>
+<label for="hotel" class="req">Název hotelu</label><input id="hotel" required maxlength="120" autocomplete="organization">
+<h2>Fakturační údaje (pro automatickou fakturu)</h2>
+<label for="name" class="req">Název firmy / jméno plátce</label><input id="name" required maxlength="120">
+<label for="l1" class="req">Ulice a číslo</label><input id="l1" required maxlength="120" autocomplete="address-line1">
+<div class="two"><div><label for="ci" class="req">Město</label><input id="ci" required maxlength="80" autocomplete="address-level2"></div><div><label for="zip">PSČ</label><input id="zip" maxlength="20" autocomplete="postal-code"></div></div>
+<div class="two"><div><label for="co" class="req">Země (kód, např. CZ, SK, DE)</label><input id="co" required maxlength="2" value="CZ" autocapitalize="characters"></div><div><label for="vat">DIČ (volitelně, např. CZ28424506)</label><input id="vat" maxlength="20"></div></div>
+<label for="ico">IČO / firemní ID (volitelně)</label><input id="ico" maxlength="20">
+<label for="inv" class="req">E-mail pro zasílání faktur</label><input type="email" id="inv" required autocomplete="email">
+<p class="note">Na tuto adresu automaticky odesíláme faktury po každé platbě.</p>
+<h2>Kontaktní e-mail</h2>
+<label for="em" class="req">Váš e-mail (přístup a podpora)</label><input type="email" id="em" required autocomplete="email">
+<div class="box"><b>Jak používáme e-mail</b>Adresu potřebujeme pro zaslání přístupu a pro případ, že se na podporu obrátíte (kontaktování podpory je dobrovolné). <u>Nepoužijeme ji k obchodním sdělením ani newsletterům</u> a <u>databázi uživatelů neposkytujeme třetím stranám</u> (kromě zpracovatelů nutných pro platby a fakturaci, Stripe a iDoklad, a jen v rozsahu potřebném pro doklad). Zasíláme jen provozní zprávy: přístup, upozornění k účtu a platbám, faktury.</div>
+<label><input type="checkbox" id="c1">Souhlasím s <a href="/terms.html" target="_blank">obchodními podmínkami</a> a zpracováním osobních údajů.</label>
+<label><input type="checkbox" id="c2">Beru na vědomí, že po 3 bezplatných testech je pro další používání nutné měsíční předplatné a že faktury budou automaticky vystavovány na zadané fakturační údaje a zasílány na fakturační e-mail.</label>
+<button type="submit">Zaregistrovat a získat 3 testy zdarma</button><div id="msg" class="msg"></div>
+</form>
+<p class="note">Provozovatel: REVPAR s.r.o., IČO 28424506, DIČ CZ28424506. Podpora: <a href="mailto:support@hotelai.cz">support@hotelai.cz</a>. Už máte účet? <a href="/login">Přihlásit se</a></p>
+<script src="/common.js"></script><script>
+const $=i=>document.getElementById(i);
+api('/api/config').then(c=>{const p=c.prices&&c.prices[c.currencyDefault||'eur'];$('pr').textContent=(p?p.label:'dle ceníku')+' / měsíc (vč. DPH)';if(c.trial!==undefined)$('n').textContent=c.trial}).catch(()=>{});
+$('f').onsubmit=async e=>{e.preventDefault();say('msg','Odesílám…');
+ try{await api('/api/register',{hotel:$('hotel').value,name:$('name').value,address:{line1:$('l1').value,city:$('ci').value,postal_code:$('zip').value},country:$('co').value,vat_id:$('vat').value,company_id:$('ico').value,invoice_email:$('inv').value,email:$('em').value,consent_terms:$('c1').checked,ack_fee:$('c2').checked});
+  $('f').hidden=true;$('done').hidden=false}catch(x){say('msg',x.message,'err')}};
+</script></main></body></html>

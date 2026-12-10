@@ -1,0 +1,16 @@
+[Unit]
+Description=Hotel AI Visibility Platform
+After=network.target
+[Service]
+User=hotelai
+WorkingDirectory=/opt/hotel-ai
+ExecStart=/usr/bin/node --env-file=/opt/hotel-ai/.env server.js
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/opt/hotel-ai/data
+[Install]
+WantedBy=multi-user.target

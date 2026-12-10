@@ -1,0 +1,41 @@
+<!DOCTYPE html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hotel AI Visibility Platform – licence</title><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="stylesheet" href="/style.css"></head><body><main><a class="hl" href="/" title="hotelAI.cz"><img src="/favicon.svg" alt=""><b>hotel<i>AI</i><u>.cz</u></b></a>
+<h1>Hotel AI Visibility Platform</h1>
+<p class="sub">Sledujte, jak ChatGPT, Gemini, Perplexity a Claude doporučují váš hotel: viditelnost, pozice, odkazy, vnímání a konkurence v čase. Přístup je privátní, každá licence je jedinečná.</p>
+<div id="paid" class="card ok" hidden>Děkujeme! Po potvrzení platby vám e-mailem pošleme přístupový kód. U platby kartou obvykle do minuty.</div>
+<div class="card"><h2>Vyzkoušet zdarma</h2><p>Zaregistrujte hotel a získáte <b>3 testy (skeny) zdarma</b>, bez platební karty. Potom je pro další používání nutné měsíční předplatné; faktury vystavujeme automaticky na vaše fakturační údaje.</p><p><a href="/register"><button type="button">Registrace – 3 testy zdarma</button></a></p><p class="note">Váš e-mail používáme jen pro provoz služby a podporu, nikdy k obchodním sdělením, a databázi neposkytujeme třetím stranám.</p></div>
+<div class="card"><h2>Objednat předplatné</h2>
+<div class="price" id="price">…</div>
+<label for="cur">Měna platby</label><select id="cur" onchange="showPrice()"><option value="eur">EUR</option><option value="czk">CZK</option><option value="usd">USD</option></select>
+<p class="note" id="pnote"></p>
+<label for="email">E-mail (sem pošleme potvrzení a přístupový kód)</label><input type="email" id="email" autocomplete="email">
+<label><input type="checkbox" id="consent">Souhlasím s <a href="/terms.html" target="_blank">obchodními podmínkami</a> a zpracováním osobních údajů. Předplatné se obnovuje měsíčně a lze jej kdykoli zrušit.</label>
+<button id="card" onclick="buy('card')" hidden>Předplatit kartou / PayPal / SEPA</button>
+<details id="bf" hidden><summary>Platba bankovním převodem (QR kód): fakturační údaje</summary>
+<label for="bn">Název firmy / jméno</label><input id="bn" autocomplete="organization">
+<label for="bl">Ulice a číslo</label><input id="bl" autocomplete="address-line1">
+<label for="bc">Město</label><input id="bc" autocomplete="address-level2">
+<label for="bz">PSČ</label><input id="bz" autocomplete="postal-code">
+<label for="bk">Země (kód, např. CZ, DE, SK)</label><input id="bk" maxlength="2" value="CZ" autocapitalize="characters">
+<label for="bv">DIČ (volitelně, např. CZ28424506)</label><input id="bv" autocomplete="off">
+<button id="bank" class="g" onclick="buy('bank')">Zaplatit bankovním převodem</button></details>
+<div id="msg" class="msg"></div><div id="qrs" style="display:flex;gap:16px;flex-wrap:wrap;margin-top:10px"></div></div>
+<p class="note">Provozovatel: REVPAR s.r.o., IČO 28424506, DIČ CZ28424506. Kontakt: obchod <a href="mailto:sales@hotelai.cz">sales@hotelai.cz</a>, podpora <a href="mailto:support@hotelai.cz">support@hotelai.cz</a>, obecné dotazy <a href="mailto:info@hotelai.cz">info@hotelai.cz</a>. Podpora: <a href="mailto:support@hotelai.cz">support@hotelai.cz</a></p>
+<p class="note">Už máte licenci? <a href="/login">Přihlásit se</a></p>
+<script src="/common.js"></script><script>
+{const q=new URLSearchParams(location.search);if(q.get('email'))document.getElementById('email').value=q.get('email');if(['eur','czk','usd'].includes(q.get('cur')))document.getElementById('cur').value=q.get('cur')}
+if(location.search.includes('paid=1'))document.getElementById('paid').hidden=false;
+let CFG={};function showPrice(){const c=document.getElementById('cur').value;document.getElementById('price').textContent=(CFG.prices&&CFG.prices[c]?CFG.prices[c].label:'…')+' / měsíc (vč. DPH)'}
+api('/api/config').then(c=>{CFG=c;showPrice();document.getElementById('pnote').textContent=c.note||'';document.getElementById('card').hidden=!c.card;document.getElementById('bf').hidden=!c.bank;
+ if(!c.card&&!c.bank)say('msg','Prodej zatím není zapnutý.','err')});
+const $v=i=>document.getElementById(i).value;
+async function buy(kind){
+  const email=document.getElementById('email').value,consent=document.getElementById('consent').checked;
+  say('msg','Chvilku…');
+  try{
+    if(kind==='card'){const r=await api('/api/checkout',{email,consent,currency:$v('cur')});location=r.url}
+    else{const r=await api('/api/bank-order',{email,consent,currency:$v('cur'),name:$v('bn'),country:$v('bk'),vat_id:$v('bv'),address:{line1:$v('bl'),city:$v('bc'),postal_code:$v('bz')}});
+      say('msg',`Objednávka přijata. Zaplaťte převodem:\nČástka: ${r.amount}\nIBAN: ${r.iban}${r.bic?'\nBIC: '+r.bic:''}${r.holder?'\nPříjemce: '+r.holder:''}\nVariabilní symbol / reference: ${r.vs}\n\nPlatební údaje a QR kódy jsme poslali i e-mailem. Po připsání platby vám přijde přístupový kód. Předplatné se platí každý měsíc, před koncem období vám pošleme nový QR kód.`,'ok');
+      document.getElementById('qrs').innerHTML=`<div><img alt="QR platba" src="${r.qr.spayd}"><small>Česká QR platba</small></div>`+(r.qr.epc?`<div><img alt="SEPA QR" src="${r.qr.epc}"><small>SEPA QR (EU)</small></div>`:'')}
+  }catch(e){say('msg',e.message,'err')}}
+</script></main></body></html>

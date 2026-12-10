@@ -1,0 +1,37 @@
+<!DOCTYPE html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Přihlášení</title><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="stylesheet" href="/style.css"></head><body><main><a class="hl" href="/" title="hotelAI.cz"><img src="/favicon.svg" alt=""><b>hotel<i>AI</i><u>.cz</u></b></a>
+<h1>Přihlášení</h1>
+<div id="step1">
+<div class="card"><h2>Uživatelské jméno a heslo</h2>
+<label for="u">Uživatelské jméno</label><input type="text" id="u" autocomplete="username">
+<label for="p">Heslo</label><input type="password" id="p" autocomplete="current-password">
+<button onclick="login({username:u.value,password:p.value})">Přihlásit</button></div>
+<div class="card"><h2>Přístupový kód z e-mailu</h2>
+<p class="note">Pro první přihlášení. Po přihlášení si nastavíte vlastní jméno a heslo.</p>
+<label for="c">Přístupový kód</label><input type="text" id="c" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off">
+<button onclick="login({code:c.value})">Přihlásit kódem</button></div>
+</div>
+<div id="step2" class="card" hidden><h2>Dvoufázové ověření</h2>
+<p class="note">Zadejte 6místný kód z aplikace Authenticator, nebo jeden ze záložních kódů.</p>
+<label for="t">Ověřovací kód</label><input type="text" id="t" inputmode="numeric" autocomplete="one-time-code">
+<button onclick="second()">Ověřit</button></div>
+<div id="dev" hidden><button onclick="replace()">Přihlásit a odhlásit nejstarší zařízení</button></div>
+<div id="msg" class="msg"></div>
+<div class="card"><h2>Zapomenuté heslo nebo kód</h2>
+<label for="e">E-mail licence</label><input type="email" id="e"><button class="g" onclick="forgot()">Poslat nový kód</button>
+<p class="note">Máte-li zapnuté dvoufázové ověření, bude potřeba i kód z aplikace. Ztratili jste telefon i záložní kódy? Kontaktujte podporu.</p></div>
+<p class="note"><a href="/">Zakoupit licenci</a></p>
+<p class="note" style="text-align:center">Nemáte účet? <a href="/register">Registrace – 3 testy zdarma</a></p>
+<script src="/common.js"></script><script>
+let creds=null,ticket=null;
+const $=id=>document.getElementById(id);
+function next(r){location=r.needsSetup?'/account':'/app'}
+function fail(e){say('msg',e.message,'err');$('dev').hidden=!(e.data&&e.data.deviceLimit)}
+async function login(b){creds=b;ticket=null;$('dev').hidden=true;say('msg','Přihlašuji…');
+  try{const r=await api('/api/login',b);if(r.needs2fa){ticket=r.ticket;$('step1').hidden=true;$('step2').hidden=false;say('msg','');$('t').focus()}else next(r)}catch(e){fail(e)}}
+async function second(){$('dev').hidden=true;say('msg','Ověřuji…');
+  try{next(await api('/api/login/2fa',{ticket,code:$('t').value}))}catch(e){fail(e);if(e.status===401&&/vypršela/.test(e.message)){$('step1').hidden=false;$('step2').hidden=true}}}
+async function replace(){say('msg','Přihlašuji…');
+  try{next(ticket?await api('/api/login/2fa',{ticket,code:$('t').value,replaceOldest:true}):await api('/api/login',{...creds,replaceOldest:true}))}catch(e){fail(e)}}
+async function forgot(){try{await api('/api/forgot',{email:$('e').value});say('msg','Pokud licence k tomuto e-mailu existuje, poslali jsme na něj nový kód.','ok')}catch(e){say('msg',e.message,'err')}}
+</script></main></body></html>

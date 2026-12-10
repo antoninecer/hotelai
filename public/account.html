@@ -1,0 +1,78 @@
+<!DOCTYPE html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Účet</title><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="stylesheet" href="/style.css"></head><body><main><a class="hl" href="/" title="hotelAI.cz"><img src="/favicon.svg" alt=""><b>hotel<i>AI</i><u>.cz</u></b></a>
+<h1>Účet</h1><p class="sub" id="who"></p>
+<div id="need" class="card err" hidden>Pro vstup do platformy je povinné dvoufázové ověření. Nejdřív nastavte jméno a heslo, potom zapněte ověření níže.</div>
+
+<div id="trial" class="card" hidden><h2>Bezplatné testy a předplatné</h2>
+<p id="tl"></p>
+<p class="note">Po vyčerpání bezplatných testů je pro další skeny nutné měsíční předplatné <b id="tprice">…</b>. Fakturu po každé platbě vystavíme automaticky na vaše fakturační údaje a pošleme na <b id="tinv"></b>.</p>
+<label><input type="checkbox" id="tcons">Souhlasím s <a href="/terms.html" target="_blank">obchodními podmínkami</a>; předplatné se obnovuje měsíčně a lze ho zrušit.</label>
+<button id="tcard" onclick="tpay('card')" hidden>Předplatit kartou / PayPal / SEPA</button><button id="tbank" class="g" onclick="tpay('bank')" hidden>Zaplatit bankovním převodem</button>
+<div id="tmsg" class="msg"></div><div id="tqr" style="display:flex;gap:16px;flex-wrap:wrap;margin-top:10px"></div></div>
+<div class="card"><h2 id="h">Nastavte přihlašovací údaje</h2>
+<p class="note" id="n">Zvolte si vlastní uživatelské jméno a heslo (min. 10 znaků). Přístupový kód z e-mailu pak přestane fungovat.</p>
+<label for="u">Uživatelské jméno</label><input type="text" id="u" autocomplete="username">
+<label for="p">Nové heslo</label><input type="password" id="p" autocomplete="new-password">
+<label for="p2">Heslo znovu</label><input type="password" id="p2" autocomplete="new-password">
+<button onclick="save()">Uložit</button><div id="msg" class="msg"></div></div>
+
+<div class="card"><h2>Dvoufázové ověření</h2>
+<div id="tf-off" hidden><p class="note">Přihlášení pak vyžaduje navíc kód z aplikace Authenticator (Google Authenticator, Microsoft Authenticator, Authy, 1Password…).</p>
+<button onclick="setup()">Zapnout dvoufázové ověření</button></div>
+<div id="tf-setup" hidden><p class="note">1. Naskenujte QR kód v aplikaci Authenticator (nebo zadejte klíč ručně). 2. Opište 6místný kód.</p>
+<img id="qr" alt="QR kód" width="220" height="220"><p class="note">Klíč: <code id="sec"></code></p>
+<label for="c1">Kód z aplikace</label><input type="text" id="c1" inputmode="numeric" autocomplete="one-time-code">
+<button onclick="enable()">Potvrdit a zapnout</button></div>
+<div id="tf-codes" hidden><p class="ok"><b>Zapnuto.</b> Uložte si záložní kódy na bezpečné místo. Každý jde použít jednou, pokud ztratíte telefon. Zobrazí se pouze teď.</p><pre id="rc"></pre>
+<button class="g" onclick="location.reload()">Uložil(a) jsem je</button></div>
+<div id="tf-on" hidden><p class="ok">Dvoufázové ověření je zapnuté.</p>
+<label for="dp">Heslo</label><input type="password" id="dp" autocomplete="current-password">
+<label for="dc">Kód z aplikace nebo záložní kód</label><input type="text" id="dc" autocomplete="off">
+<button class="g" id="dis" onclick="disable()">Vypnout dvoufázové ověření</button></div>
+<div id="msg2" class="msg"></div></div>
+
+<div class="card" id="subc" hidden><h2>Předplatné a faktury</h2><p class="note" id="subst"></p><button onclick="portal()">Spravovat předplatné a platby</button><div id="msg4" class="msg"></div></div>
+<div class="card"><h2>Zařízení licence</h2><p class="note" id="devl"></p><p class="note">Licence je vázána na jedno zařízení (prohlížeč) a není přenosná. Pro další počítač je potřeba další licence. Změnu zařízení po schválení provádí podpora: support@hotelai.cz.</p></div>
+<div class="card"><h2>Přihlášená zařízení</h2><p class="note" id="dn"></p><div id="devs"></div><div id="msg3" class="msg"></div></div>
+
+<a href="/app"><button>Otevřít platformu</button></a><button class="g" onclick="out()">Odhlásit</button>
+<script src="/common.js"></script><script>
+const $=id=>document.getElementById(id);let me=null;
+if(location.search.includes('need2fa'))$('need').hidden=false;
+
+async function tpay(kind){const consent=$('tcons').checked;say('tmsg','Chvilku…');
+  try{if(kind==='card'){const r=await api('/api/checkout',{consent});location=r.url}
+   else{const b=me.billing||{};const r=await api('/api/bank-order',{consent,name:b.name,country:(b.address||{}).country,vat_id:b.vat_id,address:b.address,currency:'czk'});
+    say('tmsg',`Objednávka přijata. Zaplaťte převodem:\nČástka: ${r.amount}\nIBAN: ${r.iban}${r.bic?'\nBIC: '+r.bic:''}\nVariabilní symbol: ${r.vs||r.reference||''}\nPo připsání platby se účet automaticky odemkne a fakturu pošleme na ${me.invoiceEmail}.`);
+    $('tqr').innerHTML=(r.qr&&r.qr.spayd?`<div><img alt="QR platba" src="${r.qr.spayd}"></div>`:'')+(r.qr&&r.qr.epc?`<div><img alt="SEPA QR" src="${r.qr.epc}"></div>`:'')}}
+  catch(e){say('tmsg',e.message,'err')}}
+async function trialInit(){if(!me.trial||me.trial.kind!=='trial')return;$('trial').hidden=false;
+  $('tl').innerHTML=me.trial.left>0?`Zbývá <b>${me.trial.left}</b> z ${me.trial.total} bezplatných testů (jeden test = jedno spuštění skenu).`:`<b>Bezplatné testy jsou vyčerpané.</b> Pro další skeny aktivujte měsíční předplatné.`;
+  $('tinv').textContent=me.invoiceEmail||me.email;
+  try{const c=await api('/api/config');const p=c.prices&&c.prices.eur;$('tprice').textContent=(p?p.label:'dle ceníku')+' / měsíc (vč. DPH)';$('tcard').hidden=!c.card;$('tbank').hidden=!c.bank}catch(e){}}
+async function load(){
+  me=await api('/api/me').catch(()=>{location='/login'});if(!me)return;
+  $('who').textContent='Licence: '+me.email+(me.username?' · uživatel: '+me.username:'');
+  if(me.hasCredentials){$('h').textContent='Změnit jméno nebo heslo';$('n').textContent='Po změně budete odhlášeni ze všech ostatních zařízení.';$('u').value=me.username}
+  if(me.subscription){$('subc').hidden=false;$('subst').textContent=({active:'Předplatné je aktivní.',past_due:'Poslední platba se nezdařila. Aktualizujte platební metodu.','active:ending':'Předplatné je zrušeno a skončí na konci zaplaceného období.',canceled:'Předplatné skončilo.'})[me.subscription]||('Stav: '+me.subscription)+' Faktury, platební metodu i zrušení najdete v portálu.'}
+  $('devl').textContent=me.device?('Vázáno na: '+me.device.label+' (od '+new Date(me.device.at).toLocaleDateString('cs')+')'):'';
+  $('tf-off').hidden=me.totp||!me.hasCredentials;$('tf-on').hidden=!me.totp;$('dis').hidden=!!me.require2fa;
+  if(!me.hasCredentials)say('msg2','Dvoufázové ověření půjde zapnout po nastavení jména a hesla.');
+  trialInit();devices()}
+async function devices(){
+  const d=await api('/api/account/devices');
+  $('dn').textContent=me.maxDevices?`Licenci lze mít přihlášenou nejvýše na ${me.maxDevices} zařízeních.`:'Počet zařízení není omezen.';
+  $('devs').innerHTML='';
+  d.forEach(x=>{const row=document.createElement('div');row.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font:14px system-ui';
+    row.innerHTML='<span></span>';row.firstChild.textContent=x.label+(x.current?' (toto zařízení)':'')+' · naposledy '+new Date(x.last_seen).toLocaleString()+(x.ip?' · '+x.ip:'');
+    if(!x.current){const b=document.createElement('button');b.className='g';b.style.margin='0';b.textContent='Odhlásit';b.onclick=async()=>{try{await api('/api/account/devices/revoke',{id:x.id});devices()}catch(e){say('msg3',e.message,'err')}};row.appendChild(b)}
+    $('devs').appendChild(row)})}
+async function save(){if($('p').value!==$('p2').value){say('msg','Hesla se neshodují.','err');return}
+  try{await api('/api/account/credentials',{username:$('u').value,password:$('p').value});say('msg','Uloženo. Příště se přihlásíte jménem a heslem.','ok');$('p').value=$('p2').value='';load()}catch(e){say('msg',e.message,'err')}}
+async function portal(){try{const r=await api('/api/billing/portal',{});location=r.url}catch(e){say('msg4',e.message,'err')}}
+async function setup(){try{const r=await api('/api/account/2fa/setup',{});$('qr').src=r.qr;$('sec').textContent=r.secret.replace(/(.{4})/g,'$1 ').trim();$('tf-off').hidden=true;$('tf-setup').hidden=false;say('msg2','')}catch(e){say('msg2',e.message,'err')}}
+async function enable(){try{const r=await api('/api/account/2fa/enable',{code:$('c1').value});$('tf-setup').hidden=true;$('tf-codes').hidden=false;$('rc').textContent=r.recoveryCodes.join('\n');say('msg2','')}catch(e){say('msg2',e.message,'err')}}
+async function disable(){try{await api('/api/account/2fa/disable',{password:$('dp').value,code:$('dc').value});say('msg2','Dvoufázové ověření bylo vypnuto.','ok');load()}catch(e){say('msg2',e.message,'err')}}
+async function out(){await api('/api/logout',{});location='/login'}
+load();
+</script></main></body></html>
