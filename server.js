@@ -419,7 +419,7 @@ app.get('/api/schema', limit('schema', 30, 3600e3), async (req, res) => {
   try { res.json(await require('./schemafetch').getBlocks(req.query.domain)); }
   catch (e) { res.status(422).json({ error: String(e.message || e).slice(0, 160) }); }
 });
-// Prompt writing can use the private, server-reachable Ollama. Measurement calls still go to the selected public models.
+// Prompt writing uses the configured local OpenAI-compatible model API. Measurement calls still go to the selected public models.
 app.post('/api/local/generate', express.json({ limit: '64kb' }), csrf, limit('local_prompt', 240, 3600e3), async (req, res) => {
   if (!auth(req)) return res.status(401).json({ error: 'Nepřihlášen.' });
   const prompt = String(req.body?.prompt || '').trim();
