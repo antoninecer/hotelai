@@ -420,7 +420,7 @@ app.get('/api/schema', limit('schema', 30, 3600e3), async (req, res) => {
   catch (e) { res.status(422).json({ error: String(e.message || e).slice(0, 160) }); }
 });
 // Prompt writing can use the private, server-reachable Ollama. Measurement calls still go to the selected public models.
-app.post('/api/ollama/generate', express.json({ limit: '24kb' }), csrf, limit('ollama_prompt', 240, 3600e3), async (req, res) => {
+app.post('/api/ollama/generate', express.json({ limit: '64kb' }), csrf, limit('ollama_prompt', 240, 3600e3), async (req, res) => {
   if (!auth(req)) return res.status(401).json({ error: 'Nepřihlášen.' });
   const prompt = String(req.body?.prompt || '').trim();
   const kind = req.body?.kind === 'translation' ? 'translation' : 'prompts';
